@@ -21,8 +21,11 @@ async def startup():
     try:
         from .crud import seed_sample_data
         await seed_sample_data()
-    except Exception:
-        pass
+        print("✓ Seed data loaded")
+    except Exception as e:
+        print(f"✗ Seed error: {e}")
+        import traceback
+        traceback.print_exc()
 
 # --- 2. Define the Payment Request Model ---
 class PaymentRequest(BaseModel):
@@ -54,7 +57,7 @@ async def list_menu():
             cat = None
             if getattr(it, 'category', None):
                 cat = {'id': it.category.id, 'name': it.category.name}
-            result.append({'id': it.id, 'name': it.name, 'description': it.description, 'price': it.price, 'category': cat})
+            result.append({'id': it.id, 'name': it.name, 'description': it.description, 'price': it.price, 'category': cat, 'image_url': it.image_url})
         return result
 
 @app.post('/api/categories', response_model=schemas.CategoryOut)

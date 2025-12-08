@@ -172,12 +172,25 @@ async def seed_sample_data():
         # create sample categories and menu
         pizza = Category(name='Pizza')
         drinks = Category(name='Drinks')
-        session.add_all([pizza, drinks])
+        starters = Category(name='Starters')
+        mains = Category(name='Mains')
+        desserts = Category(name='Desserts')
+        session.add_all([pizza, drinks, starters, mains, desserts])
         await session.flush()
-        m1 = MenuItem(name='Margherita', description='Tomato, mozzarella, basil', price=8.5, category_id=pizza.id)
-        m2 = MenuItem(name='Pepperoni', description='Spicy salami', price=9.5, category_id=pizza.id)
-        m3 = MenuItem(name='Coke', description='Refreshing', price=2.5, category_id=drinks.id)
-        session.add_all([m1, m2, m3])
+        
+        # Add menu items with real image URLs
+        items = [
+            MenuItem(name='Margherita', description='Tomato, mozzarella, basil', price=8.5, category_id=pizza.id, image_url='https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400&h=300&fit=crop'),
+            MenuItem(name='Pepperoni', description='Spicy salami pizza', price=9.5, category_id=pizza.id, image_url='https://images.unsplash.com/photo-1628840042765-356cda07f758?w=400&h=300&fit=crop'),
+            MenuItem(name='Coke', description='Refreshing cola drink', price=2.5, category_id=drinks.id, image_url='https://images.unsplash.com/photo-1554866585-acbb73d1b0b0?w=400&h=300&fit=crop'),
+            MenuItem(name='Caesar Salad', description='Crisp romaine with croutons', price=12.0, category_id=starters.id, image_url='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop'),
+            MenuItem(name='Grilled Salmon', description='Fresh Atlantic salmon', price=22.0, category_id=mains.id, image_url='https://images.unsplash.com/photo-1580822261290-991b38693d1b?w=400&h=300&fit=crop'),
+            MenuItem(name='Pasta Carbonara', description='Classic Italian pasta', price=14.0, category_id=mains.id, image_url='https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=300&fit=crop'),
+            MenuItem(name='Tiramisu', description='Italian dessert classic', price=7.5, category_id=desserts.id, image_url='https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400&h=300&fit=crop'),
+            MenuItem(name='Chocolate Cake', description='Rich chocolate layers', price=6.5, category_id=desserts.id, image_url='https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=300&fit=crop'),
+        ]
+        session.add_all(items)
+        
         # create an admin user
         admin = User(username='admin', hashed_password=get_password_hash('password'), full_name='Admin')
         session.add(admin)

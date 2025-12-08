@@ -12,6 +12,7 @@ services:
 
   rest:
     build: ./services/rest
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
     environment:
       DATABASE_URL: postgresql+asyncpg://restuser:restpass@postgres:5432/restaurant
       JWT_SECRET: supersecretkey

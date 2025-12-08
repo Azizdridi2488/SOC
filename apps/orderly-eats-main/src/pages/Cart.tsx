@@ -48,9 +48,9 @@ const Cart = () => {
       clearCart();
       toast({
         title: 'Order placed!',
-        description: `Your order #${order.id} has been submitted.`,
+        description: `Order #${order.id} created. Proceed to payment.`,
       });
-      navigate(`/orders/${order.id}`);
+      navigate('/payment', { state: { orderId: order.id, total: order.total } });
     } catch (error) {
       console.error('Failed to create order:', error);
       // Demo: navigate to payment with mock order

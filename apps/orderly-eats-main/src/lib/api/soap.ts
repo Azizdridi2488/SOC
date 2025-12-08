@@ -13,6 +13,7 @@ interface ValidatePaymentResult {
 export const soapApi = {
   validatePayment: async ({ cardNumber, amount }: ValidatePaymentParams): Promise<ValidatePaymentResult> => {
     
+    // We send 'pay:' prefix, but backend might return 'tns:' or others
     const xmlBody = `<?xml version="1.0" encoding="utf-8"?>
 <soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
                   xmlns:pay="http://example.com/payment">
@@ -43,16 +44,39 @@ export const soapApi = {
       const parser = new DOMParser();
       const xmlDoc = parser.parseFromString(text, 'text/xml');
 
-      // Spyne returns: <pay:ValidatePaymentResponse>OK|uuid</pay:ValidatePaymentResponse>
+      // Check for XML parsing errors (browser specific)
+      const parseError = xmlDoc.getElementsByTagName("parsererror");
+      if (parseError.length > 0) {
+        console.error("XML Parsing Error:", text);
+        throw new Error("Failed to parse SOAP XML response");
+      }
+
+      // Robust tag finding strategy:
+      // 1. Look for the specific result tag with 'tns' prefix (seen in logs)
+      // 2. Look for the result tag with 'pay' prefix (sent in request)
+      // 3. Look for the result tag without prefix (wildcard/local name)
+      // 4. Fallback to the Response parent tag if specific result not found
       const resultTag =
-        xmlDoc.getElementsByTagName('ValidatePaymentResponse')[0] ||
-        xmlDoc.getElementsByTagName('pay:ValidatePaymentResponse')[0];
+        xmlDoc.getElementsByTagName('tns:ValidatePaymentResult')[0] ||
+        xmlDoc.getElementsByTagName('pay:ValidatePaymentResult')[0] ||
+        xmlDoc.getElementsByTagName('ValidatePaymentResult')[0] ||
+        xmlDoc.getElementsByTagName('tns:ValidatePaymentResponse')[0] ||
+        xmlDoc.getElementsByTagName('ValidatePaymentResponse')[0];
 
       if (!resultTag || !resultTag.textContent) {
         console.error("SOAP RAW RESPONSE:", text);
-        throw new Error('Invalid SOAP response format');
+        
+        // Check if it's a SOAP Fault
+        const fault = xmlDoc.getElementsByTagName('soap11env:Fault')[0] || 
+                      xmlDoc.getElementsByTagName('faultstring')[0];
+        if (fault && fault.textContent) {
+           throw new Error(`SOAP Fault: ${fault.textContent}`);
+        }
+        
+        throw new Error('Invalid SOAP response format: Result tag not found');
       }
 
+      // Parse "STATUS|UUID" string
       const [status, txId] = resultTag.textContent.split('|');
 
       return {

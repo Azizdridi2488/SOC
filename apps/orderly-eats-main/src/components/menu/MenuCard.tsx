@@ -37,19 +37,11 @@ export const MenuCard = ({ item, index = 0 }: MenuCardProps) => {
     >
       {/* Image */}
       <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-        {item.image_url ? (
-          <img
-            src={item.image_url}
-            alt={item.name}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-          />
-        ) : (
-          <div className="flex h-full items-center justify-center bg-gradient-to-br from-secondary to-muted">
-            <span className="font-display text-4xl text-muted-foreground/30">
-              {item.name.charAt(0)}
-            </span>
-          </div>
-        )}
+        <img
+          src={item.image_url || 'https://via.placeholder.com/400x300?text=Dish'}
+          alt={item.name}
+          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+        />
         
         {/* Only show overlay if explicitly sold out */}
         {isSoldOut && (

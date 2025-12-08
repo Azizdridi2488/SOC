@@ -165,6 +165,18 @@ const OrderDetail = () => {
   const statusSteps = ['received', 'preparing', 'cooking', 'plating', 'ready'];
   const currentStep = statusSteps.indexOf(order.status.toLowerCase());
 
+  const canPay = ['delivered', 'paid', 'ready'].includes(order.status.toLowerCase());
+
+  const handleGoToPayment = () => {
+    navigate('/payment', {
+      state: {
+        orderId: order.id,
+        total: order.total,
+        name: order.customer_name,
+      },
+    });
+  };
+
   return (
     <div className="min-h-screen p-8">
       <motion.div
@@ -194,6 +206,11 @@ const OrderDetail = () => {
               )}
             </div>
             <StatusBadge status={order.status} className="text-base px-4 py-1" />
+                {canPay && (
+              <Button variant="gold" size="sm" onClick={handleGoToPayment}>
+                Pay ${'{'}order.total.toFixed(2){'}'}
+              </Button>
+            )}
           </div>
         </div>
       </motion.div>
