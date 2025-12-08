@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package orders;
+
+service OrderService {
+  // Server streaming: stream status updates for an order
+  rpc StreamOrderStatus(OrderRequest) returns (stream OrderStatus) {}
+
+  // Unary for kitchen updates
+  rpc KitchenUpdate(KitchenUpdateRequest) returns (KitchenUpdateResponse) {}
+}
+
+message OrderRequest {
+  string order_id = 1;
+}
+
+message OrderStatus {
+  string order_id = 1;
+  string status = 2; // e.g., RECEIVED, PREPARING, READY, DELIVERED
+  int64 timestamp = 3;
+}
+
+message KitchenUpdateRequest {
+  string order_id = 1;
+  string status = 2;
+}
+
+message KitchenUpdateResponse {
+  bool ok = 1;
+}

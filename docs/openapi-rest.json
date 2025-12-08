@@ -1,0 +1,21 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "title": "Restaurant REST API",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/users": {
+      "get": {
+        "summary": "List users",
+        "responses": {"200": {"description": "OK"}}
+      }
+    },
+    "/api/menu_items": {
+      "get": {
+        "summary": "List menu items",
+        "responses": {"200": {"description": "OK"}}
+      }
+    }
+  }
+}

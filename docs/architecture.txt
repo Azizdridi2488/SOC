@@ -1,0 +1,16 @@
+Architecture (ASCII)
+
+[Browser] --HTTP--> [nginx:80] --> routes:
+   /        -> frontend:3000
+   /api/    -> rest:8000
+   /soap/   -> soap:8000
+   /graphql -> graphql:8000
+
+Services:
+- rest (FastAPI)  : CRUD, JWT, Postgres, WebSocket bridge for order updates
+- soap (Spyne)    : ValidatePayment, WSDL
+- graphql (Strawberry): Analytics, createOrder mutation
+- grpc (Python)   : OrderService (StreamOrderStatus, KitchenUpdate)
+- postgres        : shared DB for rest and graphql
+
+Sequence: User places order -> REST creates order -> GraphQL analytics mutation updates -> gRPC streams order updates -> Frontend receives order updates via WebSocket bridge on REST

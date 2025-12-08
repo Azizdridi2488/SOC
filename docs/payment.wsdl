@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions name="PaymentService"
+             targetNamespace="http://example.com/payment"
+             xmlns:tns="http://example.com/payment"
+             xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+             xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+             xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+
+  <wsdl:types>
+    <xsd:schema targetNamespace="http://example.com/payment">
+      <xsd:element name="ValidatePayment">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="card_number" type="xsd:string"/>
+            <xsd:element name="amount" type="xsd:float"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+      <xsd:element name="ValidatePaymentResponse">
+        <xsd:complexType>
+          <xsd:sequence>
+            <xsd:element name="ok" type="xsd:boolean"/>
+            <xsd:element name="transaction_id" type="xsd:string"/>
+          </xsd:sequence>
+        </xsd:complexType>
+      </xsd:element>
+    </xsd:schema>
+  </wsdl:types>
+
+  <wsdl:message name="ValidatePaymentRequest">
+    <wsdl:part name="parameters" element="tns:ValidatePayment"/>
+  </wsdl:message>
+  <wsdl:message name="ValidatePaymentResponse">
+    <wsdl:part name="parameters" element="tns:ValidatePaymentResponse"/>
+  </wsdl:message>
+
+  <wsdl:portType name="PaymentPortType">
+    <wsdl:operation name="ValidatePayment">
+      <wsdl:input message="tns:ValidatePaymentRequest"/>
+      <wsdl:output message="tns:ValidatePaymentResponse"/>
+    </wsdl:operation>
+  </wsdl:portType>
+
+  <wsdl:binding name="PaymentSoapBinding" type="tns:PaymentPortType">
+    <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http"/>
+    <wsdl:operation name="ValidatePayment">
+      <soap:operation soapAction="ValidatePayment"/>
+      <wsdl:input>
+        <soap:body use="literal"/>
+      </wsdl:input>
+      <wsdl:output>
+        <soap:body use="literal"/>
+      </wsdl:output>
+    </wsdl:operation>
+  </wsdl:binding>
+
+  <wsdl:service name="PaymentService">
+    <wsdl:port name="PaymentPort" binding="tns:PaymentSoapBinding">
+      <soap:address location="http://localhost/soap/"/>
+    </wsdl:port>
+  </wsdl:service>
+</definitions>

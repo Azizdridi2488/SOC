@@ -1,0 +1,17 @@
+type MenuItem {
+  id: ID!
+  name: String!
+  description: String
+  price: Float!
+  category: String
+}
+
+type Query {
+  searchMenu(term: String!): [MenuItem!]!
+  topSellingItems(limit: Int = 10): [MenuItem!]!
+  dailyRevenue(date: String!): Float!
+}
+
+type Mutation {
+  createOrder(userId: ID!, items: [ID!]!): ID!
+}

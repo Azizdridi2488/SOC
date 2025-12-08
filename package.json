@@ -1,0 +1,6 @@
+{
+  "dependencies": {
+    "framer-motion": "^12.23.25",
+    "graphql-request": "^7.3.5"
+  }
+}
