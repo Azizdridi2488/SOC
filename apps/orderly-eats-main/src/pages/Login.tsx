@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
-import { UtensilsCrossed, Loader2, Eye, EyeOff } from 'lucide-react';
+import { UtensilsCrossed, Loader2, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { authApi } from '@/lib/api/rest';
 import { useAuthStore } from '@/stores/authStore';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,7 @@ import { toast } from '@/hooks/use-toast';
 const Login = () => {
   const navigate = useNavigate();
   const { setAuth } = useAuthStore();
-  
+
   const [isLogin, setIsLogin] = useState(true);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -21,7 +21,7 @@ const Login = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!username || !password) {
       toast({
         title: 'Missing fields',
@@ -64,76 +64,88 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-8 bg-gradient-to-br from-background to-secondary/20">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="w-full max-w-md"
-      >
-        {/* Logo */}
-        <div className="mb-8 text-center">
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 200, damping: 15 }}
-            className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-gold to-gold-light shadow-lg shadow-gold/25"
-          >
-            <UtensilsCrossed className="h-8 w-8 text-primary-foreground" />
-          </motion.div>
-          <h1 className="font-display text-3xl font-bold text-foreground">Savoria</h1>
-          <p className="mt-2 text-muted-foreground">Fine Dining Experience</p>
-        </div>
+    <div className="min-h-screen flex items-center justify-center p-6 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-gray-900 via-black to-black">
+      {/* Background Decor */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-1/4 h-[500px] w-[500px] bg-gold/10 blur-[120px] rounded-full mix-blend-screen animate-pulse" />
+        <div className="absolute bottom-0 right-1/4 h-[500px] w-[500px] bg-orange-500/10 blur-[120px] rounded-full mix-blend-screen animate-pulse delay-1000" />
+      </div>
 
-        {/* Form */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.2 }}
-          className="rounded-2xl border border-border bg-card p-8"
-        >
-          <h2 className="mb-6 font-display text-2xl font-semibold text-foreground text-center">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.5, ease: "easeOut" }}
+        className="w-full max-w-md relative z-10"
+      >
+        <div className="rounded-3xl border border-white/10 bg-white/5 backdrop-blur-2xl p-8 shadow-2xl shadow-black/50">
+          {/* Logo */}
+          <div className="mb-8 text-center">
+            <motion.div
+              initial={{ scale: 0, rotate: -180 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 200, damping: 20 }}
+              className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-gold to-orange-500 shadow-lg shadow-gold/20"
+            >
+              <UtensilsCrossed className="h-10 w-10 text-black" />
+            </motion.div>
+            <h1 className="font-display text-3xl font-bold text-white tracking-tight">
+              Orderly Eats
+            </h1>
+            <p className="mt-2 text-sm text-gray-400">
+              Premium Dining Management
+            </p>
+          </div>
+
+          {/* Form */}
+          <h2 className="mb-6 font-display text-xl font-medium text-white/90 text-center">
             {isLogin ? 'Welcome Back' : 'Create Account'}
           </h2>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
-              <div>
-                <label className="mb-1.5 block text-sm font-medium text-foreground">
+              <motion.div
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: 'auto' }}
+                exit={{ opacity: 0, height: 0 }}
+              >
+                <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-400">
                   Full Name
                 </label>
                 <Input
+                  className="bg-black/20 border-white/10 text-white placeholder:text-white/20 focus:border-gold/50 transition-colors h-11"
                   placeholder="John Doe"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                 />
-              </div>
+              </motion.div>
             )}
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-foreground">
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-400">
                 Username
               </label>
               <Input
+                className="bg-black/20 border-white/10 text-white placeholder:text-white/20 focus:border-gold/50 transition-colors h-11"
                 placeholder="johndoe"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-sm font-medium text-foreground">
+              <label className="mb-1.5 block text-xs font-medium uppercase tracking-wider text-gray-400">
                 Password
               </label>
               <div className="relative">
                 <Input
                   type={showPassword ? 'text' : 'password'}
+                  className="bg-black/20 border-white/10 text-white placeholder:text-white/20 focus:border-gold/50 transition-colors h-11 pr-10"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white transition-colors"
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -142,30 +154,26 @@ const Login = () => {
 
             <Button
               type="submit"
-              variant="gold"
               size="lg"
-              className="w-full"
+              className="w-full bg-gold hover:bg-gold-light text-black font-bold h-12 text-base transition-all duration-300 hover:scale-[1.02] active:scale-[0.98] shadow-lg shadow-gold/20"
               disabled={loading}
             >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
               {isLogin ? 'Sign In' : 'Create Account'}
+              {!loading && <ArrowRight className="h-4 w-4 ml-2 opacity-60" />}
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-8 text-center">
             <button
               type="button"
               onClick={() => setIsLogin(!isLogin)}
-              className="text-sm text-muted-foreground hover:text-gold transition-colors"
+              className="text-sm text-gray-400 hover:text-gold transition-colors underline decoration-transparent hover:decoration-gold/50 underline-offset-4"
             >
-              {isLogin ? "Don't have an account? Sign up" : 'Already have an account? Sign in'}
+              {isLogin ? "New here? Create an account" : 'Already have an account? Sign in'}
             </button>
           </div>
-        </motion.div>
-
-        <p className="mt-6 text-center text-xs text-muted-foreground">
-          By continuing, you agree to our Terms of Service and Privacy Policy.
-        </p>
+        </div>
       </motion.div>
     </div>
   );

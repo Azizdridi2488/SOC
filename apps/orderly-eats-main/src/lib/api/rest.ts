@@ -36,7 +36,7 @@ export interface MenuItem {
   category?: {
     id: number;
     name: string;
-  }; 
+  };
   category_id?: number; // Optional, useful for creation forms
   image_url?: string;
   available: boolean;
@@ -138,9 +138,14 @@ export const authApi = {
     const formData = new URLSearchParams();
     formData.append('username', credentials.username);
     formData.append('password', credentials.password);
-    
+    // Explicitly add grant_type as required by some OAuth2 implementations
+    formData.append('grant_type', 'password');
+
+    // axios should handle URLSearchParams automatically, but we can be explicit
     const response = await apiClient.post<LoginResponse>('/token', formData, {
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
     });
     return response.data;
   },

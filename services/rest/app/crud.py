@@ -169,30 +169,141 @@ async def seed_sample_data():
         cats = q.scalars().all()
         if cats:
             return
-        # create sample categories and menu
-        pizza = Category(name='Pizza')
-        drinks = Category(name='Drinks')
-        starters = Category(name='Starters')
-        mains = Category(name='Mains')
+        
+        # 1. Create Categories
+        pizza = Category(name='Artisan Pizza')
+        bowls = Category(name='Signature Bowls')
+        starters = Category(name='Small Plates')
+        mains = Category(name='Chef\'s Specials')
         desserts = Category(name='Desserts')
-        session.add_all([pizza, drinks, starters, mains, desserts])
+        drinks = Category(name='Craft Beverages')
+        
+        session.add_all([pizza, bowls, starters, mains, desserts, drinks])
         await session.flush()
         
-        # Add menu items with real image URLs
+        # 2. Realistic Menu Items
         items = [
-            MenuItem(name='Margherita', description='Tomato, mozzarella, basil', price=8.5, category_id=pizza.id, image_url='https://images.unsplash.com/photo-1604068549290-dea0e4a305ca?w=400&h=300&fit=crop'),
-            MenuItem(name='Pepperoni', description='Spicy salami pizza', price=9.5, category_id=pizza.id, image_url='https://images.unsplash.com/photo-1628840042765-356cda07f758?w=400&h=300&fit=crop'),
-            MenuItem(name='Coke', description='Refreshing cola drink', price=2.5, category_id=drinks.id, image_url='https://images.unsplash.com/photo-1554866585-acbb73d1b0b0?w=400&h=300&fit=crop'),
-            MenuItem(name='Caesar Salad', description='Crisp romaine with croutons', price=12.0, category_id=starters.id, image_url='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop'),
-            MenuItem(name='Grilled Salmon', description='Fresh Atlantic salmon', price=22.0, category_id=mains.id, image_url='https://images.unsplash.com/photo-1580822261290-991b38693d1b?w=400&h=300&fit=crop'),
-            MenuItem(name='Pasta Carbonara', description='Classic Italian pasta', price=14.0, category_id=mains.id, image_url='https://images.unsplash.com/photo-1621996346565-e3dbc646d9a9?w=400&h=300&fit=crop'),
-            MenuItem(name='Tiramisu', description='Italian dessert classic', price=7.5, category_id=desserts.id, image_url='https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=400&h=300&fit=crop'),
-            MenuItem(name='Chocolate Cake', description='Rich chocolate layers', price=6.5, category_id=desserts.id, image_url='https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&h=300&fit=crop'),
+            # Starters
+            MenuItem(
+                name='Truffle Arancini', 
+                description='Crispy risotto balls infused with black truffle oil, served with garlic aioli.', 
+                price=14.0, 
+                category_id=starters.id, 
+                image_url='https://images.unsplash.com/photo-1541529086526-db283c563270?w=600&q=80'
+            ),
+            MenuItem(
+                name='Burrata & Heirloom', 
+                description='Fresh burrata cheese, heirloom tomatoes, basil pesto, and balsamic glaze.', 
+                price=18.5, 
+                category_id=starters.id, 
+                image_url='https://images.unsplash.com/photo-1623855244697-5253b5af7719?w=600&q=80'
+            ),
+            MenuItem(
+                name='Wagyu Beef Sliders', 
+                description='Trio of mini wagyu burgers with caramelized onions and brioche buns.', 
+                price=22.0, 
+                category_id=starters.id, 
+                image_url='https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80'
+            ),
+
+            # Artisan Pizza
+            MenuItem(
+                name='Prosciutto di Parma', 
+                description='San Marzano tomato base, mozzarella di bufala, prosciutto, arugula, and parmesan shavings.', 
+                price=24.0, 
+                category_id=pizza.id, 
+                image_url='https://images.unsplash.com/photo-1559183533-0d2ccb30a605?w=600&q=80'
+            ),
+            MenuItem(
+                name='Truffle Mushroom', 
+                description='White base, roasted wild mushrooms, truffle oil, mozzarella, and thyme.', 
+                price=21.0, 
+                category_id=pizza.id, 
+                image_url='https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80'
+            ),
+            MenuItem(
+                name='Spicy Calabrese', 
+                description='Spicy salami, red chili, roasted peppers, and mozzarella.', 
+                price=22.5, 
+                category_id=pizza.id, 
+                image_url='https://images.unsplash.com/photo-1628840042765-356cda07f758?w=600&q=80'
+            ),
+
+            # Bowls
+            MenuItem(
+                name='Poke Bowl Supreme', 
+                description='Fresh ahi tuna, avocado, mango, edamame, and sesame dressing over sushi rice.', 
+                price=26.0, 
+                category_id=bowls.id, 
+                image_url='https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80'
+            ),
+            MenuItem(
+                name='Buddha Bowl', 
+                description='Quinoa, roasted sweet potato, kale, chickpeas, avocado, and tahini dressing.', 
+                price=19.5, 
+                category_id=bowls.id, 
+                image_url='https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80'
+            ),
+
+            # Mains
+            MenuItem(
+                name='Pan-Seared Scallops', 
+                description='Jumbo scallops, cauliflower purée, crispy pancetta, and herb oil.', 
+                price=34.0, 
+                category_id=mains.id, 
+                image_url='https://images.unsplash.com/photo-1599084993091-1cb5c0721cc6?w=600&q=80'
+            ),
+            MenuItem(
+                name='Sous Vide Steak', 
+                description='Tender filet mignon, fondant potatoes, asparagus, and red wine reduction.', 
+                price=45.0, 
+                category_id=mains.id, 
+                image_url='https://images.unsplash.com/photo-1600891964092-4316c288032e?w=600&q=80'
+            ),
+             MenuItem(
+                name='Lobster Ravioli', 
+                description='Handmade ravioli stuffed with lobster, served in a creamy saffron bisque.', 
+                price=38.0, 
+                category_id=mains.id, 
+                image_url='https://images.unsplash.com/photo-1551183053-bf91a1d81141?w=600&q=80'
+            ),
+
+            # Desserts
+            MenuItem(
+                name='Dark Chocolate Fondant', 
+                description='Molten chocolate center served with vanilla bean ice cream.', 
+                price=12.0, 
+                category_id=desserts.id, 
+                image_url='https://images.unsplash.com/photo-1606313564200-e75d5e30476d?w=600&q=80'
+            ),
+            MenuItem(
+                name='Lemon Basil Tart', 
+                description='Zesty lemon curd tart with a hint of basil and torched meringue.', 
+                price=11.0, 
+                category_id=desserts.id, 
+                image_url='https://images.unsplash.com/photo-1519915028121-7d3463d20b13?w=600&q=80'
+            ),
+
+            # Drinks
+            MenuItem(
+                name='Smoked Old Fashioned', 
+                description='Bourbon, maple syrup, angostura bitters, smoked with oak chips.', 
+                price=16.0, 
+                category_id=drinks.id, 
+                image_url='https://images.unsplash.com/photo-1595981267035-7b04ca84a82d?w=600&q=80'
+            ),
+            MenuItem(
+                name='Berry Mojito', 
+                description='Fresh mint, mixed berries, lime juice, rum, and soda water.', 
+                price=14.0, 
+                category_id=drinks.id, 
+                image_url='https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?w=600&q=80'
+            ),
         ]
         session.add_all(items)
         
         # create an admin user
-        admin = User(username='admin', hashed_password=get_password_hash('password'), full_name='Admin')
+        admin = User(username='admin', hashed_password=get_password_hash('password'), full_name='System Admin')
         session.add(admin)
         await session.commit()
 

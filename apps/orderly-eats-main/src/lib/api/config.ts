@@ -34,7 +34,7 @@ const REST_BASE =
 
 const GRAPHQL_URL =
   resolveEnv("VITE_GRAPHQL_URL", "REACT_APP_GRAPHQL_URL") ||
-  "http://localhost:8003/graphql"
+  "http://localhost/graphql/"
 
 const SOAP_URL =
   resolveEnv("VITE_SOAP_URL", "REACT_APP_SOAP_URL") ||

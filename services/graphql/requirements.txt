@@ -3,3 +3,5 @@ uvicorn[standard]==0.22.0
 strawberry-graphql==0.157.0
 httpx==0.24.1
 python-dotenv==1.0.0
+pytest
+pytest-asyncio

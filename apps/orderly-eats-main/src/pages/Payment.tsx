@@ -216,7 +216,7 @@ const Payment = () => {
                 Card Holder Name
               </label>
               <Input
-                placeholder="John Doe"
+                placeholder="Mohamed Dridi"
                 value={cardHolder}
                 onChange={(e) => setCardHolder(e.target.value)}
               />

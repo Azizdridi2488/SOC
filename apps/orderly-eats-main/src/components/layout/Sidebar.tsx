@@ -37,12 +37,14 @@ export const Sidebar = () => {
       <div className="flex h-full flex-col">
         {/* Logo */}
         <div className="flex h-20 items-center gap-3 border-b border-border px-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-gold-light">
-            <UtensilsCrossed className="h-5 w-5 text-primary-foreground" />
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-gold to-orange-500 shadow-lg shadow-gold/20">
+            <span className="text-xl font-bold text-black">OE</span>
           </div>
           <div>
-            <h1 className="font-display text-xl font-bold text-foreground">Savoria</h1>
-            <p className="text-xs text-muted-foreground">Fine Dining</p>
+            <h1 className="font-display text-lg font-bold tracking-tight text-foreground">
+              Orderly Eats
+            </h1>
+            <p className="text-xs text-muted-foreground">Premium Dining</p>
           </div>
         </div>
 

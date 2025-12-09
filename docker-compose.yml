@@ -70,7 +70,7 @@ services:
     environment:
       # Using nginx API gateway
       VITE_REST_BASE_URL: "http://localhost/api"
-      VITE_GRAPHQL_URL: "http://localhost/graphql"
+      VITE_GRAPHQL_URL: "http://localhost/graphql/"
       VITE_SOAP_URL: "http://localhost/soap"
       VITE_GRPC_HOST: "localhost:50051"
       VITE_WS_BASE_URL: "ws://localhost/api/ws"
