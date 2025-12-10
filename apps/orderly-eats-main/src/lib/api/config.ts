@@ -30,15 +30,15 @@ function resolveEnv(...keys) {
 
 const REST_BASE =
   resolveEnv("VITE_REST_BASE_URL", "REACT_APP_REST_BASE_URL") ||
-  "http://localhost:8001/api"
+  "/api"
 
 const GRAPHQL_URL =
   resolveEnv("VITE_GRAPHQL_URL", "REACT_APP_GRAPHQL_URL") ||
-  "http://localhost/graphql/"
+  "/graphql"
 
 const SOAP_URL =
   resolveEnv("VITE_SOAP_URL", "REACT_APP_SOAP_URL") ||
-  "http://localhost:8002/soap"
+  "/soap"
 
 const GRPC_HOST =
   resolveEnv("VITE_GRPC_HOST", "REACT_APP_GRPC_HOST") ||

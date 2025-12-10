@@ -3,7 +3,6 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { Trash2, Minus, Plus, ShoppingBag, ArrowRight, MessageSquare } from 'lucide-react';
 import { useCartStore } from '@/stores/cartStore';
-import { ordersApi } from '@/lib/api/rest';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -23,7 +22,7 @@ const Cart = () => {
     }).format(price);
   };
 
-  const handleCheckout = async () => {
+  const handleCheckout = () => {
     if (items.length === 0) {
       toast({
         title: 'Cart is empty',
@@ -33,35 +32,15 @@ const Cart = () => {
       return;
     }
 
-    setLoading(true);
-    try {
-      const order = await ordersApi.create({
-        items: items.map((item) => ({
-          menu_item_id: item.menuItem.id,
-          quantity: item.quantity,
-          special_instructions: item.specialInstructions,
-        })),
-        customer_name: customerName || undefined,
-        table_number: tableNumber ? parseInt(tableNumber) : undefined,
-      });
-
-      clearCart();
-      toast({
-        title: 'Order placed!',
-        description: `Order #${order.id} created. Proceed to payment.`,
-      });
-      navigate('/payment', { state: { orderId: order.id, total: order.total } });
-    } catch (error) {
-      console.error('Failed to create order:', error);
-      // Demo: navigate to payment with mock order
-      toast({
-        title: 'Order placed!',
-        description: 'Your order has been submitted. Proceeding to payment.',
-      });
-      navigate('/payment', { state: { orderId: 1234, total: getTotal() } });
-    } finally {
-      setLoading(false);
-    }
+    // Pass cart items and details to Payment page without creating order yet
+    navigate('/payment', {
+      state: {
+        items: items,
+        total: getTotal(),
+        customerName,
+        tableNumber
+      }
+    });
   };
 
   return (

@@ -27,10 +27,11 @@ Services
 - SOAP (Spyne + Flask): Payment validation, WSDL (port 8002 via nginx)
 - GraphQL (Strawberry + FastAPI): Analytics & order creation (port 8003 via nginx)
 - gRPC (Python): Order status streaming (port 50051)
+- **Orchestrator (FastAPI)**: Service orchestration, coordinates all services (port 8010 via nginx)
 - Frontend (Next.js + TypeScript + Tailwind): UI (port 3000 via nginx)
 - Postgres: Database
 - nginx: Reverse proxy on port 80
 
-Docs are in `/docs` and include OpenAPI, WSDL, GraphQL SDL, and gRPC proto.
+Docs are in `/docs` and include OpenAPI, WSDL, GraphQL SDL, gRPC proto, and orchestration API.
 
 See `docs/README.md` for details on each API and how to regenerate specs.

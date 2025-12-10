@@ -2,8 +2,9 @@ import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { CreditCard, Lock, CheckCircle, XCircle, Loader2 } from 'lucide-react';
-import { soapApi } from '@/lib/api/soap';
-import { paymentsApi } from '@/lib/api/rest';
+
+import { orchestratorApi } from '@/lib/api/orchestrator';
+import { useCartStore } from '@/stores/cartStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from '@/hooks/use-toast';
@@ -11,7 +12,13 @@ import { toast } from '@/hooks/use-toast';
 const Payment = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { orderId = 1234, total = 156.50 } = (location.state as { orderId?: number; total?: number }) || {};
+  const clearCart = useCartStore((state) => state.clearCart);
+  const {
+    items = [],
+    total = 0,
+    customerName = '',
+    tableNumber = ''
+  } = (location.state as any) || {};
 
   const [cardNumber, setCardNumber] = useState('');
   const [expiryDate, setExpiryDate] = useState('');
@@ -56,7 +63,7 @@ const Payment = () => {
     return v;
   };
 
-  const handleValidatePayment = async () => {
+  const handleCheckout = async () => {
     if (!cardNumber || cardNumber.replace(/\s/g, '').length < 16) {
       toast({
         title: 'Invalid card number',
@@ -68,70 +75,41 @@ const Payment = () => {
 
     setLoading(true);
     try {
-      const result = await soapApi.validatePayment({
-        cardNumber: cardNumber.replace(/\s/g, ''),
+      const response = await orchestratorApi.checkout({
+        card_number: cardNumber.replace(/\s/g, ''),
         amount: total * 1.1, // Including tax
+        customer_name: customerName,
+        table_number: tableNumber ? parseInt(tableNumber) : 0,
+        items: items.map((item: any) => ({
+          menu_item_id: item.menuItem.id,
+          quantity: item.quantity
+        }))
       });
-      setValidationResult(result);
 
-      if (result.valid) {
+      if (response.success) {
+        setValidationResult({
+          valid: true,
+          transactionId: response.payment_result?.transaction_id || 'N/A'
+        });
+        setPaymentComplete(true);
+        clearCart();
         toast({
-          title: 'Card validated',
-          description: 'Your card has been validated. Click "Complete Payment" to proceed.',
+          title: 'Order Placed Successfully!',
+          description: `Order #${response.order?.id} created. Transaction ID: ${response.payment_result?.transaction_id}`,
         });
       } else {
         toast({
-          title: 'Card validation failed',
-          description: 'Please check your card details and try again.',
+          title: 'Checkout Failed',
+          description: response.message,
           variant: 'destructive',
         });
       }
     } catch (error) {
-      console.error('SOAP validation failed:', error);
-      // Mock success for demo
-      const mockResult = {
-        valid: true,
-        transactionId: `TXN-${Date.now()}`,
-      };
-      setValidationResult(mockResult);
+      console.error('Checkout failed:', error);
       toast({
-        title: 'Card validated',
-        description: 'Your card has been validated successfully.',
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleCompletePayment = async () => {
-    if (!validationResult?.valid || !validationResult.transactionId) {
-      toast({
-        title: 'Please validate your card first',
+        title: 'Checkout process failed',
+        description: 'Please try again later.',
         variant: 'destructive',
-      });
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await paymentsApi.create({
-        order_id: orderId,
-        amount: total * 1.1,
-        transaction_id: validationResult.transactionId,
-        payment_method: 'card',
-      });
-      setPaymentComplete(true);
-      toast({
-        title: 'Payment successful!',
-        description: `Transaction ID: ${validationResult.transactionId}`,
-      });
-    } catch (error) {
-      console.error('Payment failed:', error);
-      // Mock success for demo
-      setPaymentComplete(true);
-      toast({
-        title: 'Payment successful!',
-        description: `Transaction ID: ${validationResult.transactionId}`,
       });
     } finally {
       setLoading(false);
@@ -186,7 +164,7 @@ const Payment = () => {
       >
         <h1 className="font-display text-4xl font-bold text-foreground">Payment</h1>
         <p className="mt-2 text-muted-foreground">
-          Complete your order #{orderId}
+          Complete your order
         </p>
       </motion.div>
 
@@ -269,11 +247,10 @@ const Payment = () => {
             <motion.div
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className={`mt-4 rounded-lg p-4 ${
-                validationResult.valid
-                  ? 'bg-success/20 text-success'
-                  : 'bg-destructive/20 text-destructive'
-              }`}
+              className={`mt-4 rounded-lg p-4 ${validationResult.valid
+                ? 'bg-success/20 text-success'
+                : 'bg-destructive/20 text-destructive'
+                }`}
             >
               <div className="flex items-center gap-2">
                 {validationResult.valid ? (
@@ -304,10 +281,10 @@ const Payment = () => {
           <h3 className="font-display text-lg font-semibold text-foreground mb-4">
             Order Summary
           </h3>
-          
+
           <div className="space-y-3 border-b border-border pb-4 mb-4">
             <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">Order #{orderId}</span>
+              <span className="text-muted-foreground">New Order</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-muted-foreground">Subtotal</span>
@@ -327,29 +304,16 @@ const Payment = () => {
           </div>
 
           <div className="space-y-3">
-            {!validationResult?.valid ? (
-              <Button
-                variant="gold"
-                size="lg"
-                className="w-full"
-                onClick={handleValidatePayment}
-                disabled={loading}
-              >
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                Validate Card
-              </Button>
-            ) : (
-              <Button
-                variant="gold"
-                size="lg"
-                className="w-full"
-                onClick={handleCompletePayment}
-                disabled={loading}
-              >
-                {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-                Complete Payment
-              </Button>
-            )}
+            <Button
+              variant="gold"
+              size="lg"
+              className="w-full"
+              onClick={handleCheckout}
+              disabled={loading}
+            >
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Complete Order & Pay
+            </Button>
           </div>
         </motion.div>
       </div>
