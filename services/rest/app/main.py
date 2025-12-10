@@ -1,4 +1,5 @@
 import os
+import sys
 from fastapi import FastAPI, Depends, HTTPException, status, WebSocket, Response, Body
 from fastapi.security import OAuth2PasswordRequestForm
 from pydantic import BaseModel  # <--- 1. Import BaseModel
@@ -10,6 +11,21 @@ import asyncio
 from fastapi.responses import JSONResponse
 import grpc
 import httpx
+
+# Add /app to path for proto imports
+if '/app' not in sys.path:
+    sys.path.insert(0, '/app')
+
+# Import gRPC stubs
+try:
+    import proto.order_pb2 as order_pb2
+    import proto.order_pb2_grpc as order_pb2_grpc
+    GRPC_AVAILABLE = True
+except Exception as e:
+    order_pb2 = None
+    order_pb2_grpc = None
+    GRPC_AVAILABLE = False
+    GRPC_ERROR = str(e)
 
 app = FastAPI(title='Restaurant REST API')
 
@@ -197,29 +213,22 @@ async def validate_payment_soap(payment: PaymentRequest):  # Use the new Model
 
 @app.post('/grpc/kitchen_update')
 async def grpc_kitchen_update(payload: dict = Body(...)):
-    order_pb2 = None
-    order_pb2_grpc = None
-    try:
-        from services.grpc.proto import order_pb2, order_pb2_grpc
-    except Exception:
-        try:
-            import proto.order_pb2 as order_pb2
-            import proto.order_pb2_grpc as order_pb2_grpc
-        except Exception:
-            order_pb2 = None
-
-    if order_pb2 is None or order_pb2_grpc is None:
-        return JSONResponse(status_code=501, content={"detail":"gRPC stubs not available"})
+    if not GRPC_AVAILABLE:
+        return JSONResponse(
+            status_code=501, 
+            content={"detail":"gRPC stubs not available", "error": GRPC_ERROR}
+        )
 
     grpc_host = os.getenv('GRPC_HOST', 'grpc:50051')
     try:
         async with grpc.aio.insecure_channel(grpc_host) as channel:
             stub = order_pb2_grpc.OrderServiceStub(channel)
-            Req = getattr(order_pb2, 'KitchenUpdateRequest', None) or getattr(order_pb2, 'KitchenUpdate', None) or getattr(order_pb2, 'KitchenUpdateReq', None)
-            if Req is None:
-                return JSONResponse(status_code=501, content={"detail":"Cannot find KitchenUpdate request message"})
-            req = Req(order_id=int(payload.get('order_id', 0)), status=str(payload.get('status', '')))
+            # Use string for order_id as per proto definition
+            req = order_pb2.KitchenUpdateRequest(
+                order_id=str(payload.get('order_id', '')), 
+                status=str(payload.get('status', ''))
+            )
             resp = await stub.KitchenUpdate(req)
-            return { 'ok': True, 'ack': getattr(resp, 'ack', None) }
+            return { 'ok': resp.ok }
     except Exception as e:
         return JSONResponse(status_code=500, content={"detail":"gRPC call failed", "error": str(e)})
